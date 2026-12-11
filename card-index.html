@@ -47,6 +47,52 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-top:40px}
 .role{color:var(--muted);font-size:16px;line-height:1.55;margin-top:10px}
 
+.scanblock{display:flex;align-items:stretch;gap:16px;margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.scanblock .frame-qr{position:relative;flex:none;width:156px;height:156px;padding:8px}
+.scanblock .frame-qr > i{position:absolute;width:18px;height:18px;border:0 solid var(--coral)}
+.scanblock .frame-qr > i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+.scanblock .frame-qr > i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+.scanblock .frame-qr > i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+.scanblock .frame-qr > i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+.scanblock .qr{width:100%;height:100%;background:var(--cream);border-radius:6px;padding:6px}
+.scanblock .qr img{display:block;width:100%;height:100%}
+.scanblock .info{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;flex:1}
+.scanblock .head{display:flex;flex-direction:column;gap:6px}
+.scanblock .head svg{width:24px;height:24px;fill:none;stroke:var(--coral);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.scanblock .head b{font-family:var(--mono);font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);line-height:1.45}
+.cam-open{display:flex;align-items:center;gap:10px;text-align:left}
+.cam-open .mono{font-size:10.5px;letter-spacing:.08em;line-height:1.45;color:var(--muted)}
+.shutter{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;border:3px solid var(--ink)}
+.shutter > span{width:40px;height:40px;border-radius:50%;background:var(--coral);transition:transform .12s}
+.shutter:active > span,.cam-open:active .shutter > span{transform:scale(.86)}
+
+/* Camera */
+.cam{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#000;color:var(--ink)}
+.cam[hidden]{display:none}
+.cam-top{display:flex;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;font-size:11px}
+.cam-top button{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.cam-top button[hidden]{visibility:hidden;display:grid}
+.cam-top svg,.cam-side svg,.cam-save svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cam-rec{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.cam-rec .dot{animation:blink 1.6s steps(1) infinite}
+.cam-stage{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.cam-view{position:relative;width:min(100cqw,calc(100cqh * 9 / 16));aspect-ratio:9/16;overflow:hidden;background:#0b0b0a;border-radius:6px}
+.cam-view video,.cam-view canvas,.cam-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cam-view video.mirror{transform:scaleX(-1)}
+.cam-view [hidden]{display:none}
+.cam-msg{position:absolute;inset:auto 24px 46%;text-align:center;font-size:11px;line-height:1.7;color:var(--ink)}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cam-flash.on{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.cam-bottom{padding:12px 24px calc(18px + env(safe-area-inset-bottom))}
+.cam-mode{text-align:center;font-size:11px;color:var(--coral);margin-bottom:12px}
+.cam-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.cam-controls .shutter{width:72px;height:72px;border-width:4px}
+.cam-controls .shutter > span{width:56px;height:56px;background:var(--ink)}
+.cam-controls [hidden]{display:none}
+.cam-side{justify-self:start;display:flex;align-items:center;gap:8px;font-size:11px;padding:10px 4px}
+.cam-save{grid-column:2;display:flex;align-items:center;gap:10px;padding:16px 28px;border-radius:999px;background:var(--coral);color:var(--black);font-weight:700;font-size:16px}
+@media (prefers-reduced-motion:reduce){.cam-rec .dot{animation:none}.cam-flash.on{animation:none}}
 .still{margin:32px -28px 0;aspect-ratio:2.39/1;background:#000 url('still.jpg') center 46%/cover no-repeat}
 .cap{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.08em;white-space:nowrap;color:var(--muted);margin-top:10px}
 
@@ -70,13 +116,6 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
 .actions button{flex:1;padding:14px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px}
 .foot{margin-top:28px;font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between}
 
-/* QR overlay for showing the card in person */
-.qr-sheet{position:fixed;inset:0;background:rgba(10,10,9,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;z-index:10}
-.qr-sheet[hidden]{display:none}
-.qr-sheet .qr{width:min(78vw,320px);aspect-ratio:1;background:var(--cream);border-radius:10px;padding:12px}
-.qr-sheet .qr img{display:block;width:100%;height:100%}
-.qr-sheet p{font-size:11px;color:var(--muted)}
-.qr-sheet button{padding:12px 26px;border:1px solid var(--line);border-radius:999px;font-size:11px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cream);color:var(--black);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 </style>
@@ -92,6 +131,20 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
 
   <h1>Chung-Yi (Pluto) Wang</h1>
   <p class="role">Director &amp; Visual Artist<br>PhD Student, The University of Sydney</p>
+
+  <section class="scanblock" aria-label="Connect">
+    <div class="frame-qr"><i></i><i></i><i></i><i></i><div class="qr"><img src="qr.svg" alt="QR code for this card page"></div></div>
+    <div class="info">
+      <div class="head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+        <b>Scan to<br>connect</b>
+      </div>
+      <button type="button" class="cam-open" id="cam-open">
+        <span class="shutter" aria-hidden="true"><span></span></span>
+        <span class="mono">Take a photo<br>together</span>
+      </button>
+    </div>
+  </section>
 
   <div class="still" role="img" aria-label="Still from the music video Daughter K · Babbling"></div>
   <div class="cap mono"><span>Daughter K · Babbling</span><span>Film · VR · Immersive</span></div>
@@ -117,40 +170,212 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
   </section>
 
   <div class="actions mono">
-    <button type="button" id="show-qr">Show QR</button>
-    <button type="button" id="share">Share</button>
+    <button type="button" id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>Share this card</button>
   </div>
 
   <div class="foot mono"><span>© Pluto Wang</span><span>Based in Sydney</span></div>
 </main>
 
-<div class="qr-sheet" id="qr-sheet" hidden>
-  <div class="qr"><img src="qr.svg" alt="QR code for plutowang.netlify.app/card"></div>
-  <p class="mono">Scan to connect</p>
-  <button type="button" class="mono" id="close-qr">Close</button>
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Camera" hidden>
+  <div class="cam-top mono">
+    <button type="button" id="cam-close" aria-label="Close camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <span class="cam-rec"><span class="dot"></span><span id="cam-tc">00:00:00</span></span>
+    <button type="button" id="cam-flip" aria-label="Switch camera" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><path d="M9.5 12.5a2.5 2.5 0 0 1 4.6-1.3M14.5 14a2.5 2.5 0 0 1-4.6 1.3"/><path d="M14.4 9.6v1.8h-1.8M9.6 17.2v-1.8h1.8"/></svg></button>
+  </div>
+  <div class="cam-stage">
+    <div class="cam-view">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <canvas id="cam-guide" width="1080" height="1920" aria-hidden="true"></canvas>
+      <img id="cam-result" alt="Photo card with Pluto Wang's contact details" hidden>
+      <p class="cam-msg mono" id="cam-msg" role="status" hidden></p>
+      <div class="cam-flash" id="cam-flash"></div>
+    </div>
+  </div>
+  <div class="cam-bottom">
+    <p class="cam-mode mono" id="cam-mode">Photo</p>
+    <div class="cam-controls">
+      <button type="button" class="cam-side mono" id="cam-retake" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>Retake</button>
+      <button type="button" class="shutter" id="cam-shoot" aria-label="Take photo" style="grid-column:2"><span></span></button>
+      <button type="button" class="cam-save" id="cam-save" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>Save</button>
+    </div>
+  </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-// Running timecode, like a camera viewfinder.
-const tc = document.getElementById('tc'), t0 = performance.now();
+const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
+const toast = msg => { const el = $('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); };
+
+// Running timecode, like a camera viewfinder.
+const tc = $('tc'), t0 = performance.now();
+let camT0 = 0;
 (function tick(){
   const s = (performance.now() - t0) / 1000;
   tc.textContent = `00:${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}:${pad(Math.floor((s%1)*24))}`;
+  if (camT0) { const c = (performance.now() - camT0) / 1000; $('cam-tc').textContent = `00:${pad(Math.floor(c/60))}:${pad(Math.floor(c%60))}`; }
   requestAnimationFrame(tick);
 })();
 
-// QR overlay
-const sheet = document.getElementById('qr-sheet');
-document.getElementById('show-qr').onclick = () => { sheet.hidden = false; };
-document.getElementById('close-qr').onclick = () => { sheet.hidden = true; };
-sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
-addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
+// ---------- Photo card: front camera -> 1080x1920 card with QR and contacts ----------
+const W = 1080, H = 1920;
+const cam = $('cam'), video = $('cam-video'), guide = $('cam-guide'), result = $('cam-result'), msg = $('cam-msg');
+let stream = null, facing = 'user', cardBlob = null, cardName = '', qrModules = null, ready = null;
+
+// Draw the QR from qr.svg's modules so it stays sharp at any size.
+async function loadQR(){
+  const svg = await (await fetch('qr.svg')).text();
+  const size = +svg.match(/viewBox="0 0 (\d+) \d+"/)[1];
+  const cells = [...svg.matchAll(/M(\d+) (\d+)h1v1h-1z/g)].map(m => [+m[1], +m[2]]);
+  return { size, cells };
+}
+function prepare(){
+  return ready ||= Promise.all([
+    document.fonts.load('800 76px Manrope'), document.fonts.load('400 34px Manrope'), document.fonts.load('400 30px Plex'),
+    loadQR().then(q => { qrModules = q; })
+  ]);
+}
+function stamp(d = new Date()){ return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+
+function text(ctx, str, x, y, font, color, spacing = 0, align = 'left'){
+  ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = spacing + 'px';
+  ctx.fillText(str, x, y);
+  if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+}
+function drawCard(ctx, src, mirror, when){
+  ctx.clearRect(0, 0, W, H);
+  if (src) {
+    const sw = src.videoWidth, sh = src.videoHeight, k = Math.max(W / sw, H / sh);
+    ctx.save();
+    if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    ctx.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
+    ctx.restore();
+  }
+  let g = ctx.createLinearGradient(0, 0, 0, 360);
+  g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 360);
+  g = ctx.createLinearGradient(0, 1020, 0, H);
+  g.addColorStop(0, 'rgba(18,19,17,0)'); g.addColorStop(.32, 'rgba(18,19,17,.78)'); g.addColorStop(1, 'rgba(18,19,17,.97)');
+  ctx.fillStyle = g; ctx.fillRect(0, 1020, W, H - 1020);
+
+  // Viewfinder corners
+  ctx.strokeStyle = 'rgba(238,234,224,.75)'; ctx.lineWidth = 4;
+  const m = 48, L = 64;
+  [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(([x, y, dx, dy]) => {
+    ctx.beginPath(); ctx.moveTo(x, y + dy * L); ctx.lineTo(x, y); ctx.lineTo(x + dx * L, y); ctx.stroke();
+  });
+
+  // Top HUD
+  ctx.fillStyle = '#f28c6f'; ctx.beginPath(); ctx.arc(106, 128, 9, 0, Math.PI * 2); ctx.fill();
+  text(ctx, 'PLUTO WANG', 130, 139, '400 30px Plex', '#eeeae0', 5);
+  text(ctx, when, W - 96, 139, '400 28px Plex', 'rgba(238,234,224,.85)', 3, 'right');
+
+  // Name, role, contacts
+  text(ctx, 'NICE TO MEET YOU', 96, 1250, '400 28px Plex', '#f28c6f', 5);
+  text(ctx, 'Chung-Yi (Pluto)', 96, 1345, '800 76px Manrope', '#eeeae0', -1);
+  text(ctx, 'Wang', 96, 1428, '800 76px Manrope', '#eeeae0', -1);
+  text(ctx, 'Director & Visual Artist', 96, 1495, '400 34px Manrope', '#c9c7bd');
+  text(ctx, 'PhD Student, The University of Sydney', 96, 1543, '400 34px Manrope', '#c9c7bd');
+  ctx.fillStyle = 'rgba(238,234,224,.25)'; ctx.fillRect(96, 1598, W - 192, 2);
+  ['pluto.cywang@gmail.com', 'plutowang.netlify.app', 'in/chung-yi-wang-37b620425'].forEach((t, i) =>
+    text(ctx, t, 96, 1676 + i * 50, '400 27px Plex', '#eeeae0', 1));
+  text(ctx, 'SCAN TO CONNECT →', 96, 1838, '400 22px Plex', '#9a9e92', 4);
+
+  // QR on cream
+  const qx = 784, qy = 1640, qs = 200;
+  ctx.fillStyle = '#efebe1'; ctx.beginPath();
+  ctx.roundRect ? ctx.roundRect(qx, qy, qs, qs, 14) : ctx.rect(qx, qy, qs, qs); ctx.fill();
+  if (qrModules) {
+    const inset = 8, cell = (qs - inset * 2) / qrModules.size;
+    ctx.fillStyle = '#121311';
+    qrModules.cells.forEach(([x, y]) => ctx.fillRect(qx + inset + x * cell, qy + inset + y * cell, Math.ceil(cell), Math.ceil(cell)));
+  }
+}
+
+function show(state){
+  const live = state === 'live';
+  video.hidden = guide.hidden = !live;
+  result.hidden = live;
+  $('cam-shoot').hidden = !live;
+  $('cam-retake').hidden = $('cam-save').hidden = live;
+  $('cam-mode').textContent = live ? 'Photo' : 'Your card';
+}
+function say(text){ msg.textContent = text; msg.hidden = !text; }
+function stopCam(){ if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.srcObject = null; }
+async function startCam(){
+  stopCam();
+  if (!navigator.mediaDevices?.getUserMedia) { say("Camera isn't available here. Open this page in Safari or Chrome."); return; }
+  say('');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+  } catch (e) {
+    say(e.name === 'NotAllowedError' ? 'Camera access is off. Allow it in your browser settings, then try again.'
+      : e.name === 'NotFoundError' ? 'No camera found on this device.' : 'Could not start the camera.');
+    return;
+  }
+  if (cam.hidden) { stopCam(); return; }
+  video.srcObject = stream;
+  video.classList.toggle('mirror', facing === 'user');
+  video.play().catch(() => {});
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  $('cam-flip').hidden = cams.length < 2;
+}
+async function openCam(){
+  cam.hidden = false; document.body.style.overflow = 'hidden'; camT0 = performance.now();
+  show('live');
+  await prepare();
+  drawCard(guide.getContext('2d'), null, false, stamp());
+  startCam();
+  $('cam-shoot').focus();
+}
+function closeCam(){
+  stopCam(); cam.hidden = true; document.body.style.overflow = ''; camT0 = 0;
+  if (result.src) URL.revokeObjectURL(result.src);
+  result.removeAttribute('src'); cardBlob = null;
+  $('cam-open').focus();
+}
+function shoot(){
+  if (!stream || !video.videoWidth) return;
+  const f = $('cam-flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  const now = new Date(), c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  drawCard(c.getContext('2d'), video, facing === 'user', stamp(now));
+  cardName = `Pluto-Wang-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.jpg`;
+  c.toBlob(blob => {
+    cardBlob = blob;
+    if (result.src) URL.revokeObjectURL(result.src);
+    result.src = URL.createObjectURL(blob);
+    show('result'); video.pause();
+  }, 'image/jpeg', .92);
+}
+async function save(){
+  if (!cardBlob) return;
+  const file = new File([cardBlob], cardName, { type: 'image/jpeg' });
+  // On phones the share sheet has "Save Image", which puts it in the photo library.
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Pluto Wang' }); return; }
+    catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = result.src; a.download = cardName;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Card saved');
+}
+
+$('cam-open').onclick = openCam;
+$('cam-close').onclick = closeCam;
+$('cam-shoot').onclick = shoot;
+$('cam-retake').onclick = () => { show('live'); video.play().catch(() => {}); };
+$('cam-save').onclick = save;
+$('cam-flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) closeCam(); });
+document.addEventListener('visibilitychange', () => {
+  if (cam.hidden) return;
+  if (document.hidden) stopCam(); else if (!video.hidden) startCam();
+});
 
 // Share, or copy the link
-const toast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); };
-document.getElementById('share').onclick = async () => {
+$('share').onclick = async () => {
   const data = { title: 'Chung-Yi (Pluto) Wang', text: 'Director & Visual Artist', url: 'https://plutowang.netlify.app/card/' };
   if (navigator.share) { try { await navigator.share(data); } catch (_) {} return; }
   try { await navigator.clipboard.writeText(data.url); toast('Link copied'); } catch (_) { toast(data.url); }
