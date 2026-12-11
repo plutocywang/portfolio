@@ -86,6 +86,11 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
 @keyframes flash{0%{opacity:.95}100%{opacity:0}}
 .cam-bottom{padding:12px 24px calc(18px + env(safe-area-inset-bottom))}
 .cam-mode{text-align:center;font-size:11px;color:var(--coral);margin-bottom:12px}
+.cam-mode[hidden],.cam-filters[hidden]{display:none}
+.cam-filters{display:flex;justify-content:center;gap:4px;margin-bottom:12px}
+.cam-filters button{padding:7px 11px;border-radius:999px;font-size:10.5px;letter-spacing:.1em;color:var(--muted);transition:background .2s,color .2s}
+.cam-filters button[aria-pressed="true"]{background:var(--coral);color:var(--black)}
+.cam-view video{opacity:0}
 .cam-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
 .cam-controls .shutter{width:72px;height:72px;border-width:4px}
 .cam-controls .shutter > span{width:56px;height:56px;background:var(--ink)}
@@ -130,7 +135,7 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
   </div>
 
   <h1>Chung-Yi (Pluto) Wang</h1>
-  <p class="role">Director &amp; Visual Artist<br>PhD Student, The University of Sydney</p>
+  <p class="role">Director &amp; Visual Artist<br>PhD Student, Film Studies<br>The University of Sydney</p>
 
   <section class="scanblock" aria-label="Connect">
     <div class="frame-qr"><i></i><i></i><i></i><i></i><div class="qr"><img src="qr.svg" alt="QR code for this card page"></div></div>
@@ -185,6 +190,7 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
   <div class="cam-stage">
     <div class="cam-view">
       <video id="cam-video" playsinline muted autoplay></video>
+      <canvas id="cam-preview" width="360" height="640" aria-hidden="true"></canvas>
       <canvas id="cam-guide" width="1080" height="1920" aria-hidden="true"></canvas>
       <img id="cam-result" alt="Photo card with Pluto Wang's contact details" hidden>
       <p class="cam-msg mono" id="cam-msg" role="status" hidden></p>
@@ -192,7 +198,13 @@ h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-t
     </div>
   </div>
   <div class="cam-bottom">
-    <p class="cam-mode mono" id="cam-mode">Photo</p>
+    <div class="cam-filters mono" id="cam-filters" role="group" aria-label="Filter">
+      <button type="button" data-filter="none" aria-pressed="false">Original</button>
+      <button type="button" data-filter="cyano" aria-pressed="true">Cyano</button>
+      <button type="button" data-filter="pixel" aria-pressed="false">Pixel</button>
+      <button type="button" data-filter="bw" aria-pressed="false">B&amp;W</button>
+    </div>
+    <p class="cam-mode mono" id="cam-mode" hidden>Your card</p>
     <div class="cam-controls">
       <button type="button" class="cam-side mono" id="cam-retake" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2"/></svg>Retake</button>
       <button type="button" class="shutter" id="cam-shoot" aria-label="Take photo" style="grid-column:2"><span></span></button>
@@ -219,6 +231,8 @@ let camT0 = 0;
 
 // ---------- Photo card: front camera -> 1080x1920 card with QR and contacts ----------
 const W = 1080, H = 1920;
+const preview = $('cam-preview'), pctx = preview.getContext('2d', { willReadFrequently: true });
+let filter = 'cyano', raf = 0;
 const cam = $('cam'), video = $('cam-video'), guide = $('cam-guide'), result = $('cam-result'), msg = $('cam-msg');
 let stream = null, facing = 'user', cardBlob = null, cardName = '', qrModules = null, ready = null;
 
@@ -233,7 +247,7 @@ function prepare(){
   return ready ||= Promise.all([
     document.fonts.load('800 76px Manrope'), document.fonts.load('400 34px Manrope'), document.fonts.load('400 30px Plex'),
     loadQR().then(q => { qrModules = q; })
-  ]);
+  ].map(p => p.catch(() => {})));  // a missing font or QR must never block the camera
 }
 function stamp(d = new Date()){ return `${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} · ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
@@ -243,21 +257,80 @@ function text(ctx, str, x, y, font, color, spacing = 0, align = 'left'){
   ctx.fillText(str, x, y);
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }
-function drawCard(ctx, src, mirror, when){
+
+// ---- Photo filters (applied to the photo before the card overlays) ----
+const FILTERS = {
+  none:  { shade: '18,19,17' },
+  cyano: { shade: '8,28,54' },
+  pixel: { shade: '18,19,17' },
+  bw:    { shade: '12,12,12' },
+};
+const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const lum = (d, i) => (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]) / 255;
+function vignette(x, y, w, h, k){ const dx = x / w - .5, dy = y / h - .5; return 1 - k * (dx * dx + dy * dy) * 2; }
+function applyFilter(ctx, kind, w = W, h = H){
+  if (!kind || kind === 'none') return;
+  if (kind === 'pixel') return pixelate(ctx, w, h, Math.max(1, Math.round(6 * w / W)));
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+    let L = lum(d, i), n = (Math.random() - .5);
+    if (kind === 'cyano') {
+      // Cyanotype: Prussian-blue shadows, pale paper highlights, a little grain.
+      L = clamp01((L - .04) / .78) ** .9 * vignette(x, y, w, h, .5) + n * .05;
+      L = clamp01(L);
+      const a = [10, 34, 66], b = [36, 98, 150], c = [232, 238, 238];
+      const [p, q, t] = L < .55 ? [a, b, L / .55] : [b, c, (L - .55) / .45];
+      d[i] = p[0] + (q[0] - p[0]) * t; d[i+1] = p[1] + (q[1] - p[1]) * t; d[i+2] = p[2] + (q[2] - p[2]) * t;
+    } else if (kind === 'bw') {
+      // Black-and-white film: S-curve contrast, grain, soft vignette.
+      L = clamp01((L - .5) * 1.35 + .5);
+      L = L * L * (3 - 2 * L);
+      L = clamp01(L * vignette(x, y, w, h, .6) + n * .09);
+      d[i] = d[i+1] = d[i+2] = L * 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+// 1-bit pixel look: shrink, Atkinson-dither to two tones, scale back up with hard edges.
+function pixelate(ctx, w, h, cell = 6){
+  const sw = Math.round(w / cell), sh = Math.round(h / cell);
+  const small = document.createElement('canvas'); small.width = sw; small.height = sh;
+  const sx = small.getContext('2d'); sx.drawImage(ctx.canvas, 0, 0, w, h, 0, 0, sw, sh);
+  const img = sx.getImageData(0, 0, sw, sh), d = img.data, g = new Float32Array(sw * sh);
+  for (let i = 0; i < g.length; i++) g[i] = clamp01((lum(d, i * 4) - .5) * 1.25 + .52);
+  const spread = [[1,0],[2,0],[-1,1],[0,1],[1,1],[0,2]];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = y * sw + x, v = g[i] < .5 ? 0 : 1, err = (g[i] - v) / 8;
+    g[i] = v;
+    for (const [dx, dy] of spread) { const X = x + dx, Y = y + dy; if (X >= 0 && X < sw && Y < sh) g[Y * sw + X] += err; }
+  }
+  for (let i = 0; i < g.length; i++) {
+    const on = g[i] > .5, j = i * 4;
+    d[j] = on ? 239 : 18; d[j+1] = on ? 235 : 19; d[j+2] = on ? 225 : 17; d[j+3] = 255;
+  }
+  sx.putImageData(img, 0, 0);
+  ctx.save(); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h); ctx.drawImage(small, 0, 0, w, h); ctx.restore();
+}
+
+function drawCard(ctx, src, mirror, when, filter = 'none'){
   ctx.clearRect(0, 0, W, H);
   if (src) {
-    const sw = src.videoWidth, sh = src.videoHeight, k = Math.max(W / sw, H / sh);
+    const sw = src.videoWidth || src.naturalWidth || src.width, sh = src.videoHeight || src.naturalHeight || src.height, k = Math.max(W / sw, H / sh);
     ctx.save();
     if (mirror) { ctx.translate(W, 0); ctx.scale(-1, 1); }
     ctx.drawImage(src, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
     ctx.restore();
+    applyFilter(ctx, filter);
   }
+  const shade = (FILTERS[filter] || FILTERS.none).shade;
+  // The 1-bit dither is too busy behind small text, so the HUD sits on a solid strip.
+  if (filter === 'pixel') { ctx.fillStyle = '#121311'; ctx.fillRect(0, 0, W, 200); }
   let g = ctx.createLinearGradient(0, 0, 0, 360);
   g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, 360);
-  g = ctx.createLinearGradient(0, 1020, 0, H);
-  g.addColorStop(0, 'rgba(18,19,17,0)'); g.addColorStop(.32, 'rgba(18,19,17,.78)'); g.addColorStop(1, 'rgba(18,19,17,.97)');
-  ctx.fillStyle = g; ctx.fillRect(0, 1020, W, H - 1020);
+  g = ctx.createLinearGradient(0, 970, 0, H);
+  g.addColorStop(0, `rgba(${shade},0)`); g.addColorStop(.32, `rgba(${shade},.78)`); g.addColorStop(1, `rgba(${shade},.97)`);
+  ctx.fillStyle = g; ctx.fillRect(0, 970, W, H - 970);
 
   // Viewfinder corners
   ctx.strokeStyle = 'rgba(238,234,224,.75)'; ctx.lineWidth = 4;
@@ -272,11 +345,12 @@ function drawCard(ctx, src, mirror, when){
   text(ctx, when, W - 96, 139, '400 28px Plex', 'rgba(238,234,224,.85)', 3, 'right');
 
   // Name, role, contacts
-  text(ctx, 'NICE TO MEET YOU', 96, 1250, '400 28px Plex', '#f28c6f', 5);
-  text(ctx, 'Chung-Yi (Pluto)', 96, 1345, '800 76px Manrope', '#eeeae0', -1);
-  text(ctx, 'Wang', 96, 1428, '800 76px Manrope', '#eeeae0', -1);
-  text(ctx, 'Director & Visual Artist', 96, 1495, '400 34px Manrope', '#c9c7bd');
-  text(ctx, 'PhD Student, The University of Sydney', 96, 1543, '400 34px Manrope', '#c9c7bd');
+  text(ctx, 'NICE TO MEET YOU', 96, 1200, '400 28px Plex', '#f28c6f', 5);
+  text(ctx, 'Chung-Yi (Pluto)', 96, 1295, '800 76px Manrope', '#eeeae0', -1);
+  text(ctx, 'Wang', 96, 1378, '800 76px Manrope', '#eeeae0', -1);
+  text(ctx, 'Director & Visual Artist', 96, 1445, '400 34px Manrope', '#c9c7bd');
+  text(ctx, 'PhD Student, Film Studies', 96, 1493, '400 34px Manrope', '#c9c7bd');
+  text(ctx, 'The University of Sydney', 96, 1541, '400 34px Manrope', '#c9c7bd');
   ctx.fillStyle = 'rgba(238,234,224,.25)'; ctx.fillRect(96, 1598, W - 192, 2);
   ['pluto.cywang@gmail.com', 'plutowang.netlify.app', 'in/chung-yi-wang-37b620425'].forEach((t, i) =>
     text(ctx, t, 96, 1676 + i * 50, '400 27px Plex', '#eeeae0', 1));
@@ -295,11 +369,29 @@ function drawCard(ctx, src, mirror, when){
 
 function show(state){
   const live = state === 'live';
-  video.hidden = guide.hidden = !live;
+  preview.hidden = guide.hidden = !live;
   result.hidden = live;
-  $('cam-shoot').hidden = !live;
-  $('cam-retake').hidden = $('cam-save').hidden = live;
-  $('cam-mode').textContent = live ? 'Photo' : 'Your card';
+  $('cam-shoot').hidden = $('cam-filters').hidden = !live;
+  $('cam-retake').hidden = $('cam-save').hidden = $('cam-mode').hidden = live;
+  if (live && !raf) raf = requestAnimationFrame(frame);
+}
+// Live preview: draw each camera frame with the chosen filter, at a third of the card size.
+function frame(){
+  if (cam.hidden || preview.hidden) { raf = 0; return; }
+  if (video.videoWidth) {
+    const pw = preview.width, ph = preview.height, sw = video.videoWidth, sh = video.videoHeight, k = Math.max(pw / sw, ph / sh);
+    pctx.save();
+    if (facing === 'user') { pctx.translate(pw, 0); pctx.scale(-1, 1); }
+    pctx.drawImage(video, (pw - sw * k) / 2, (ph - sh * k) / 2, sw * k, sh * k);
+    pctx.restore();
+    applyFilter(pctx, filter, pw, ph);
+  }
+  raf = requestAnimationFrame(frame);
+}
+function setFilter(f){
+  filter = f;
+  document.querySelectorAll('#cam-filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === f)));
+  drawCard(guide.getContext('2d'), null, false, stamp(), filter);
 }
 function say(text){ msg.textContent = text; msg.hidden = !text; }
 function stopCam(){ if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } video.srcObject = null; }
@@ -325,7 +417,7 @@ async function openCam(){
   cam.hidden = false; document.body.style.overflow = 'hidden'; camT0 = performance.now();
   show('live');
   await prepare();
-  drawCard(guide.getContext('2d'), null, false, stamp());
+  drawCard(guide.getContext('2d'), null, false, stamp(), filter);
   startCam();
   $('cam-shoot').focus();
 }
@@ -340,7 +432,7 @@ function shoot(){
   const f = $('cam-flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
   const now = new Date(), c = document.createElement('canvas');
   c.width = W; c.height = H;
-  drawCard(c.getContext('2d'), video, facing === 'user', stamp(now));
+  drawCard(c.getContext('2d'), video, facing === 'user', stamp(now), filter);
   cardName = `Pluto-Wang-${now.getFullYear()}${pad(now.getMonth()+1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}.jpg`;
   c.toBlob(blob => {
     cardBlob = blob;
@@ -365,13 +457,14 @@ async function save(){
 $('cam-open').onclick = openCam;
 $('cam-close').onclick = closeCam;
 $('cam-shoot').onclick = shoot;
-$('cam-retake').onclick = () => { show('live'); video.play().catch(() => {}); };
+$('cam-retake').onclick = () => { video.play().catch(() => {}); show('live'); };
+document.querySelectorAll('#cam-filters button').forEach(b => b.onclick = () => setFilter(b.dataset.filter));
 $('cam-save').onclick = save;
 $('cam-flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; startCam(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !cam.hidden) closeCam(); });
 document.addEventListener('visibilitychange', () => {
   if (cam.hidden) return;
-  if (document.hidden) stopCam(); else if (!video.hidden) startCam();
+  if (document.hidden) stopCam(); else if (!preview.hidden) startCam();
 });
 
 // Share, or copy the link
