@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chung-Yi (Pluto) Wang — Director &amp; Visual Artist</title>
+<meta name="description" content="Director &amp; visual artist working across film, VR and immersive media. PhD student at The University of Sydney.">
+<meta name="theme-color" content="#121311">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Chung-Yi (Pluto) Wang — Director &amp; Visual Artist">
+<meta property="og:description" content="Film · VR · Immersive Media. Portfolio, LinkedIn and contact.">
+<meta property="og:url" content="https://plutowang.netlify.app/card/">
+<meta property="og:image" content="https://plutowang.netlify.app/card/still.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="canonical" href="https://plutowang.netlify.app/card/">
+<style>
+/* Fonts come from the main site's /assets/fonts. */
+@font-face{font-family:Manrope;src:url('/assets/fonts/manrope-0.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url('/assets/fonts/manrope-2.ttf') format('truetype');font-weight:500 800;font-display:swap}
+@font-face{font-family:Plex;src:url('/assets/fonts/plex-mono-0.ttf') format('truetype');font-weight:400;font-display:swap}
+:root{--black:#121311;--panel:#1a1c18;--cream:#efebe1;--ink:#eeeae0;--muted:#9a9e92;--line:#3a3d34;--coral:#f28c6f;
+  --mono:Plex,ui-monospace,monospace;--sans:Manrope,system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--black);color-scheme:dark}
+body{min-height:100svh;background:var(--black);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;display:flex;justify-content:center}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:4px}
+.mono{font-family:var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral)}
+
+.frame{position:relative;width:100%;max-width:480px;padding:calc(48px + env(safe-area-inset-top)) 28px calc(40px + env(safe-area-inset-bottom))}
+.corner{position:absolute;width:22px;height:22px;border:0 solid var(--line);pointer-events:none}
+.tl{left:14px;top:calc(14px + env(safe-area-inset-top));border-left-width:1.5px;border-top-width:1.5px}
+.tr{right:14px;top:calc(14px + env(safe-area-inset-top));border-right-width:1.5px;border-top-width:1.5px}
+.bl{left:14px;bottom:calc(14px + env(safe-area-inset-bottom));border-left-width:1.5px;border-bottom-width:1.5px}
+.br{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));border-right-width:1.5px;border-bottom-width:1.5px}
+
+.bar{display:flex;justify-content:space-between;align-items:center;font-size:11px}
+.bar .rec{display:flex;align-items:center;gap:8px}
+.bar .rec .dot{animation:blink 1.6s steps(1) infinite}
+.bar .tc{color:var(--muted);font-variant-numeric:tabular-nums}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.bar .rec .dot{animation:none}}
+
+h1{font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.01em;margin-top:40px}
+.role{color:var(--muted);font-size:16px;line-height:1.55;margin-top:10px}
+
+.still{margin:32px -28px 0;aspect-ratio:2.39/1;background:#000 url('still.jpg') center 46%/cover no-repeat}
+.cap{display:flex;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.08em;white-space:nowrap;color:var(--muted);margin-top:10px}
+
+.save{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:32px;padding:17px 20px;border-radius:999px;background:var(--coral);color:var(--black);font-weight:600;font-size:16px}
+.save svg{width:18px;height:18px}
+
+.links{list-style:none;margin-top:14px;border-top:1px solid var(--line)}
+.links a{display:flex;align-items:center;justify-content:space-between;padding:18px 2px;border-bottom:1px solid var(--line);font-size:17px;font-weight:500}
+.links small{display:block;font-family:var(--mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted);font-weight:400;margin-top:3px}
+.links .arrow{font-family:Arial,sans-serif;color:var(--muted);transition:transform .2s,color .2s}
+.links a:hover .arrow,.links a:active .arrow{transform:translate(3px,-3px);color:var(--coral)}
+
+.work{margin-top:36px}
+.work h2{font-size:11px;color:var(--muted);font-weight:400}
+.work-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.work-grid a{display:block}
+.work-grid img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;filter:saturate(.9)}
+.work-grid span{display:block;font-size:12px;margin-top:7px;line-height:1.3}
+
+.actions{display:flex;gap:10px;margin-top:32px}
+.actions button{flex:1;padding:14px 10px;border:1px solid var(--line);border-radius:999px;font-size:11px}
+.foot{margin-top:28px;font-size:10.5px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* QR overlay for showing the card in person */
+.qr-sheet{position:fixed;inset:0;background:rgba(10,10,9,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;z-index:10}
+.qr-sheet[hidden]{display:none}
+.qr-sheet .qr{width:min(78vw,320px);aspect-ratio:1;background:var(--cream);border-radius:10px;padding:12px}
+.qr-sheet .qr img{display:block;width:100%;height:100%}
+.qr-sheet p{font-size:11px;color:var(--muted)}
+.qr-sheet button{padding:12px 26px;border:1px solid var(--line);border-radius:999px;font-size:11px}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--cream);color:var(--black);padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main class="frame">
+  <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+
+  <div class="bar mono">
+    <span class="rec"><span class="dot"></span>PLUTO WANG</span>
+    <span class="tc" id="tc">00:00:00:01</span>
+  </div>
+
+  <h1>Chung-Yi (Pluto) Wang</h1>
+  <p class="role">Director &amp; Visual Artist<br>PhD Student, The University of Sydney</p>
+
+  <div class="still" role="img" aria-label="Still from the music video Daughter K · Babbling"></div>
+  <div class="cap mono"><span>Daughter K · Babbling</span><span>Film · VR · Immersive</span></div>
+
+  <a class="save" href="pluto-wang.vcf" download="Pluto-Wang.vcf">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+    Save contact
+  </a>
+
+  <ul class="links">
+    <li><a href="https://plutowang.netlify.app/"><span>Portfolio<small>plutowang.netlify.app</small></span><span class="arrow">↗</span></a></li>
+    <li><a href="https://www.linkedin.com/in/chung-yi-wang-37b620425/" target="_blank" rel="noopener"><span>LinkedIn<small>/in/chung-yi-wang-37b620425</small></span><span class="arrow">↗</span></a></li>
+    <li><a href="mailto:pluto.cywang@gmail.com"><span>Email<small>pluto.cywang@gmail.com</small></span><span class="arrow">↗</span></a></li>
+  </ul>
+
+  <section class="work">
+    <h2 class="mono">Selected work</h2>
+    <div class="work-grid">
+      <a href="/projects/behind-the-ocd/"><img src="work-behind-the-ocd.jpg" alt="" loading="lazy"><span>Behind the OCD</span></a>
+      <a href="/projects/free-will/"><img src="work-free-will.jpg" alt="" loading="lazy"><span>Free Will · VR</span></a>
+      <a href="/projects/between-cubes/"><img src="work-between-cubes.jpg" alt="" loading="lazy"><span>Between Cubes</span></a>
+    </div>
+  </section>
+
+  <div class="actions mono">
+    <button type="button" id="show-qr">Show QR</button>
+    <button type="button" id="share">Share</button>
+  </div>
+
+  <div class="foot mono"><span>© Pluto Wang</span><span>Based in Sydney</span></div>
+</main>
+
+<div class="qr-sheet" id="qr-sheet" hidden>
+  <div class="qr"><img src="qr.svg" alt="QR code for plutowang.netlify.app/card"></div>
+  <p class="mono">Scan to connect</p>
+  <button type="button" class="mono" id="close-qr">Close</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Running timecode, like a camera viewfinder.
+const tc = document.getElementById('tc'), t0 = performance.now();
+const pad = n => String(n).padStart(2, '0');
+(function tick(){
+  const s = (performance.now() - t0) / 1000;
+  tc.textContent = `00:${pad(Math.floor(s/60))}:${pad(Math.floor(s%60))}:${pad(Math.floor((s%1)*24))}`;
+  requestAnimationFrame(tick);
+})();
+
+// QR overlay
+const sheet = document.getElementById('qr-sheet');
+document.getElementById('show-qr').onclick = () => { sheet.hidden = false; };
+document.getElementById('close-qr').onclick = () => { sheet.hidden = true; };
+sheet.onclick = e => { if (e.target === sheet) sheet.hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
+
+// Share, or copy the link
+const toast = msg => { const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 1800); };
+document.getElementById('share').onclick = async () => {
+  const data = { title: 'Chung-Yi (Pluto) Wang', text: 'Director & Visual Artist', url: 'https://plutowang.netlify.app/card/' };
+  if (navigator.share) { try { await navigator.share(data); } catch (_) {} return; }
+  try { await navigator.clipboard.writeText(data.url); toast('Link copied'); } catch (_) { toast(data.url); }
+};
+</script>
+</body>
+</html>

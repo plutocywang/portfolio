@@ -12,6 +12,9 @@ for asset in SOURCE.glob('cover-*.jpg'):
  shutil.copy2(asset,ROOT/'assets/images'/asset.name.removeprefix('cover-'))
 for name in ['anton-0.ttf','manrope-0.ttf','manrope-2.ttf','plex-mono-0.ttf','anton-LICENSE.txt','manrope-LICENSE.txt','ibm-plex-mono-LICENSE.txt']:
  shutil.copy2(SOURCE/name,ROOT/'assets/fonts'/name)
+(ROOT/'card').mkdir(exist_ok=True)
+for asset in SOURCE.glob('card-*'):
+ shutil.copy2(asset,ROOT/'card'/asset.name.removeprefix('card-'))
 DATA=json.loads((ROOT/'content.json').read_text())
 PROJECTS=DATA['projects']
 BY_SLUG={p['slug']:p for p in PROJECTS}

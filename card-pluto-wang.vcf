@@ -1,0 +1,13 @@
+BEGIN:VCARD
+VERSION:3.0
+N:Wang;Chung-Yi;;;
+FN:Chung-Yi (Pluto) Wang
+NICKNAME:Pluto
+TITLE:Director & Visual Artist · PhD Student
+ORG:The University of Sydney
+EMAIL;TYPE=INTERNET,PREF:pluto.cywang@gmail.com
+URL;TYPE=Portfolio:https://plutowang.netlify.app/
+item1.URL:https://www.linkedin.com/in/chung-yi-wang-37b620425/
+item1.X-ABLabel:LinkedIn
+NOTE:Director & visual artist working across film\, VR and immersive media. Portfolio: plutowang.netlify.app
+END:VCARD
